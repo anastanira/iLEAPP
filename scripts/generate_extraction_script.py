@@ -15,75 +15,6 @@ import os
 import pathlib
 
 
-def convert_glob_to_find_pattern(glob_pattern):
-    """
-    Convert an iLEAPP glob pattern to a find command pattern.
-    
-    iLEAPP uses patterns like:
-    - */path/to/file* 
-    - **/file.db*
-    - **/*-journal
-    
-    Args:
-        glob_pattern: An iLEAPP artifact path pattern
-        
-    Returns:
-        A tuple of (find_path, find_name_pattern) or None if not convertible
-    """
-    pattern = glob_pattern.strip()
-    
-    # Handle patterns that start with ** (match anywhere)
-    if pattern.startswith('**/'):
-        # This means search from root for anything matching the rest
-        name_pattern = pattern[3:]  # Remove **/
-        return ('/', name_pattern)
-    
-    # Handle patterns that start with * (typically */path/...)
-    if pattern.startswith('*/'):
-        # This typically means search from common iOS root paths
-        remaining = pattern[2:]  # Remove */
-        return ('/', remaining)
-    
-    # Handle patterns starting with **mobile or similar
-    if pattern.startswith('**'):
-        remaining = pattern[2:]
-        return ('/', remaining)
-    
-    return ('/', pattern)
-
-
-def generate_find_commands(path_patterns):
-    """
-    Generate find commands from a list of iLEAPP path patterns.
-    
-    Args:
-        path_patterns: List of iLEAPP artifact path patterns
-        
-    Returns:
-        List of find command strings
-    """
-    commands = []
-    seen_patterns = set()
-    
-    for pattern in path_patterns:
-        if pattern in seen_patterns:
-            continue
-        seen_patterns.add(pattern)
-        
-        # Skip patterns that are too generic
-        if pattern in ('*', '**', '*.*', '**/*'):
-            continue
-            
-        result = convert_glob_to_find_pattern(pattern)
-        if result:
-            search_path, name_pattern = result
-            # Escape special characters for shell
-            escaped_pattern = name_pattern.replace("'", "'\\''")
-            commands.append(f"find /private/var {search_path} -path '*{escaped_pattern}' -type f 2>/dev/null")
-    
-    return commands
-
-
 def generate_shell_script(path_patterns, output_dir="/tmp/ileapp_extract"):
     """
     Generate a shell script that can run on a jailbroken iPhone to extract artifacts.
@@ -513,6 +444,8 @@ def get_all_artifact_paths(loader):
     path_set = set()
     
     for plugin in loader.plugins:
+        # Skip logarchive module - it uses special processing via lava_artifacts.db
+        # and its paths are handled differently (not standard file paths)
         if plugin.module_name == 'logarchive':
             continue
         if isinstance(plugin.search, tuple):

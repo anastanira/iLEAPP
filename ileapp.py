@@ -21,8 +21,10 @@ from time import process_time, gmtime, strftime, perf_counter
 from scripts.lavafuncs import *
 
 def validate_args(args):
+    # Skip further validation for standalone utility commands that don't require
+    # input/output paths (artifact paths list, profile/casedata creation, extraction scripts)
     if args.artifact_paths or args.create_profile_casedata or args.generate_extraction_script:
-        return  # Skip further validation for standalone utility commands
+        return
     
     if args.batch:
         # Skip validation of individual input/output when using batch mode
