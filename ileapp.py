@@ -21,8 +21,10 @@ from time import process_time, gmtime, strftime, perf_counter
 from scripts.lavafuncs import *
 
 def validate_args(args):
-    if args.artifact_paths or args.create_profile_casedata:
-        return  # Skip further validation if --artifact_paths is used
+    # Skip further validation for standalone utility commands that don't require
+    # input/output paths (artifact paths list, profile/casedata creation, extraction scripts)
+    if args.artifact_paths or args.create_profile_casedata or args.generate_extraction_script:
+        return
     
     if args.batch:
         # Skip validation of individual input/output when using batch mode
@@ -290,6 +292,15 @@ def main():
                         help=("Path to a JSON batch file for processing multiple devices. "
                               "The JSON file should contain a list of device configurations with 'input_path', 'output_path', 'type', and optional parameters. "
                               "Example: [{\"input_path\": \"/path/to/device1\", \"output_path\": \"/path/to/output1\", \"type\": \"fs\"}, ...]"))
+    parser.add_argument('--generate_extraction_script', required=False, action="store", metavar='OUTPUT_DIR',
+                        help=("Generate shell scripts for extracting iOS artifacts directly from an iPhone. "
+                              "This allows data extraction without a Mac, using SSH on a jailbroken device or "
+                              "libimobiledevice tools. Scripts will be written to the specified directory."))
+    parser.add_argument('--extraction_format', required=False, action="store", default='all',
+                        choices=['all', 'shell', 'tar', 'filelist', 'libimobiledevice'],
+                        help=("Format of extraction script to generate (used with --generate_extraction_script). "
+                              "Options: 'all' (default), 'shell' (SSH script), 'tar' (archive script), "
+                              "'filelist' (pattern list), 'libimobiledevice' (USB extraction script)."))
 
     available_plugins = []
     loader = plugin_loader.PluginLoader()
@@ -338,6 +349,65 @@ def main():
                 print(path)
         print('')
         print('Artifact path list generation completed')
+        return
+
+    if args.generate_extraction_script:
+        from scripts.generate_extraction_script import write_extraction_scripts
+        
+        output_dir = args.generate_extraction_script
+        if not os.path.isdir(output_dir):
+            try:
+                os.makedirs(output_dir)
+            except Exception as e:
+                print(f'Error: Could not create output directory "{output_dir}": {e}')
+                return
+        
+        print('=' * 60)
+        print('iLEAPP Extraction Script Generator')
+        print('=' * 60)
+        print('')
+        print('Generating scripts for extracting iOS artifacts directly from iPhone...')
+        print('')
+        
+        # Determine which formats to generate
+        if args.extraction_format == 'all':
+            formats = ['shell', 'tar', 'filelist', 'libimobiledevice']
+        else:
+            formats = [args.extraction_format]
+        
+        output_files = write_extraction_scripts(loader, output_dir, formats)
+        
+        print('')
+        print('=' * 60)
+        print('Generation complete! Available scripts:')
+        print('=' * 60)
+        print('')
+        
+        for fmt, path in output_files.items():
+            print(f'  {fmt}: {path}')
+        
+        print('')
+        print('Usage instructions:')
+        print('')
+        if 'shell' in output_files:
+            print('  1. SSH Extraction (jailbroken iPhone):')
+            print('     - Copy extract_artifacts.sh to iPhone: scp extract_artifacts.sh root@<iphone-ip>:/')
+            print('     - SSH to iPhone: ssh root@<iphone-ip>')
+            print('     - Run script: chmod +x /extract_artifacts.sh && /extract_artifacts.sh')
+            print('     - Copy archive back: scp root@<iphone-ip>:/tmp/ileapp_extract.tar.gz .')
+            print('')
+        if 'libimobiledevice' in output_files:
+            print('  2. USB Extraction (libimobiledevice):')
+            print('     - Install libimobiledevice: apt install libimobiledevice-utils (Linux)')
+            print('     - Connect iPhone via USB and trust the computer')
+            print('     - Run: ./extract_via_libimobiledevice.sh --backup')
+            print('     - For jailbroken devices: ./extract_via_libimobiledevice.sh --mount')
+            print('')
+        if 'filelist' in output_files:
+            print('  3. Custom extraction:')
+            print('     - Use artifact_patterns.txt with rsync, scp, or other tools')
+            print('')
+        
         return
 
     if args.create_profile_casedata:
