@@ -121,6 +121,54 @@ Each device configuration in the batch file supports the following parameters:
 
 See `batch_example.json` for a complete example.
 
+#### Extracting Data Directly from iPhone (Without Mac)
+
+iLEAPP can generate extraction scripts that allow you to collect iOS artifacts directly from an iPhone without needing a Mac computer. This is useful for forensic examiners using Windows or Linux machines.
+
+```
+$ python ileapp.py --generate_extraction_script ./extraction_scripts
+```
+
+This generates multiple scripts in the specified directory:
+
+1. **extract_artifacts.sh** - For jailbroken iPhones via SSH:
+   ```bash
+   # Copy to iPhone
+   scp extract_artifacts.sh root@<iphone-ip>:/
+   
+   # SSH and run
+   ssh root@<iphone-ip>
+   chmod +x /extract_artifacts.sh
+   ./extract_artifacts.sh
+   
+   # Copy archive back
+   scp root@<iphone-ip>:/tmp/ileapp_extract.tar.gz .
+   
+   # Analyze with iLEAPP
+   tar -xzf ileapp_extract.tar.gz
+   python ileapp.py -t fs -i ./ileapp_extract -o ./output
+   ```
+
+2. **extract_via_libimobiledevice.sh** - For USB extraction using libimobiledevice:
+   ```bash
+   # Install libimobiledevice (Ubuntu/Debian)
+   apt install libimobiledevice-utils
+   
+   # Create iTunes backup (works on any iPhone)
+   ./extract_via_libimobiledevice.sh --backup
+   
+   # Or mount filesystem (requires jailbreak + AFC2)
+   ./extract_via_libimobiledevice.sh --mount
+   ```
+
+3. **artifact_patterns.txt** - File patterns for custom extraction tools (rsync, scp, etc.)
+
+You can also generate only specific script types:
+```
+$ python ileapp.py --generate_extraction_script ./scripts --extraction_format shell
+$ python ileapp.py --generate_extraction_script ./scripts --extraction_format libimobiledevice
+```
+
 ### GUI
 
 ```
