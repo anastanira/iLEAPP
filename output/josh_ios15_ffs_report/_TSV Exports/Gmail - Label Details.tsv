@@ -1,0 +1,32 @@
+﻿Label	Unread Count	Total Count	Unseen Count
+^afw			
+^all	198	207	
+^assistive_purchase	3	3	
+^assistive_travel	0	0	
+^b	0	0	
+^cr	0	0	
+^f	0	4	
+^i	198	207	
+^iim	0	7	
+^io_f_iiim	198	207	
+^io_f_iim	0	7	
+^io_f_ti	0	0	
+^io_im	0	7	
+^k	0	0	
+^p_cc	0	0	
+^r	0	0	
+^s	0	0	
+^scheduled	0	0	
+^smartlabel_finance	0	0	
+^smartlabel_group	0	0	
+^smartlabel_notification	102	106	
+^smartlabel_promo	50	50	
+^smartlabel_pure_notif	98	102	
+^smartlabel_social	46	46	
+^smartlabel_travel	0	0	
+^sq_ig_i_personal	102	111	1
+^sq_ig_i_promo	50	50	50
+^sq_ig_i_social	46	46	46
+^t	0	0	
+^t_z	0	0	
+fake_outbox_label_for_label_counts		0	

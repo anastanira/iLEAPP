@@ -1,0 +1,20 @@
+﻿Property	Property Value
+InternationalRoamingEDGE	True
+EnhancedLQMTrafficClassRegistration	True
+EnhancedLQMLinkQualityFingerPrintRegistration	True
+LastKnownServingMnc	260
+PhoneServices	{'Version': 1}
+Last Good IMSI	310260974867669
+Self Registration Update IMSI	310260974867669
+Self Registration Update IMEI	356763089830742
+EnhancedLQMLinkStateRegistration	True
+EnableLTEAfterUpgrade	True
+EnhancedLQMDataTransferTimeRegistration	True
+EnhancedLQMLinkPowerCostRegistration	True
+LastKnownICCID	8901260971148676693
+LastKnownServingMcc	310
+LASDNextUpdate	2023-05-28 16:31:43.875157
+LteDbHasDeploymentTypeKey	1
+Phone Number	19195794674
+com.apple.carrier_1	310260_GID1-4276
+EnhancedLQMDataStallRegistration	False
